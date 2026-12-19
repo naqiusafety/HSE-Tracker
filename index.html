@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>HSE Calendar 2027 - LRT Mutiara Line</title>
+<title>HSE Calendar - LRT Mutiara Line</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -48,6 +48,8 @@ button{cursor:pointer;background:none;border:0}
 .brand svg{flex:none}
 .brand h1{font-family:var(--head);font-weight:700;font-size:1.35rem;line-height:1.05;letter-spacing:.01em;white-space:nowrap}
 .brand p{font-size:.78rem;color:var(--mist);white-space:nowrap}
+.yr{font:inherit;color:var(--rail);background:rgba(79,209,229,.12);border:1px solid rgba(79,209,229,.4);border-radius:8px;padding:0 4px;margin-left:2px;cursor:pointer;line-height:1.2}
+.yr option{background:#082831;color:var(--foam)}
 .tabs{display:flex;gap:2px;margin-left:8px}
 .tab{padding:8px 14px;border-radius:9px;font-weight:500;color:var(--mist);transition:background .15s,color .15s}
 .tab:hover{color:var(--foam);background:rgba(255,255,255,.05)}
@@ -322,7 +324,7 @@ button.arow:hover{background:rgba(79,209,229,.07)}
 <header class="top"><div class="top-in">
   <div class="brand">
     <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#0e5a36"/><path d="M7 27 C 13 27, 14 13, 19 13 S 25 27, 31 11" fill="none" stroke="#e8f6f3" stroke-width="3" stroke-linecap="round"/><circle cx="7" cy="27" r="3" fill="#0e5a36" stroke="#e8f6f3" stroke-width="2"/><circle cx="31" cy="11" r="3" fill="#ffb020" stroke="#e8f6f3" stroke-width="2"/></svg>
-    <div><h1>HSE Calendar 2027</h1><p>LRT Mutiara Line, Penang. Muhibbah Engineering (M) Bhd</p></div>
+    <div><h1>HSE Calendar <select id="year" class="yr" aria-label="Year"></select></h1><p>LRT Mutiara Line, Penang. Muhibbah Engineering (M) Bhd</p></div>
   </div>
   <nav class="tabs" role="tablist" aria-label="Views">
     <button class="tab" role="tab" data-act="tab" data-v="overview" aria-selected="true">Overview</button>
@@ -331,6 +333,7 @@ button.arow:hover{background:rgba(79,209,229,.07)}
   </nav>
   <div class="tools">
     <span class="save" id="save" role="status"></span>
+    <button class="btn" id="ny-btn" data-act="new-year" type="button" hidden></button>
     <button class="btn" id="edit-btn" data-act="edit-toggle" type="button"></button>
     <button class="btn icon" id="refresh" data-act="refresh" type="button" aria-label="Refresh data">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
@@ -405,13 +408,27 @@ button.arow:hover{background:rgba(79,209,229,.07)}
   </div>
 </div>
 
+<div class="modal" id="ny-modal" role="dialog" aria-modal="true" aria-labelledby="ny-title">
+  <div class="modal-bg" data-act="close-ny"></div>
+  <div class="card sm">
+    <header><h2 id="ny-title">Start the next plan</h2><button class="btn icon" data-act="close-ny" type="button" aria-label="Close">&times;</button></header>
+    <div class="body" style="grid-template-columns:1fr">
+      <div class="fld"><label for="ny-from">Copy the plan from</label><select id="ny-from"></select></div>
+      <p class="hintline">Copies every campaign, routine activity, PIC and week. All weeks start as planned. Updates and photos stay in the old year and are not copied.</p>
+      <span class="err" id="ny-err" style="color:var(--over);font-size:.82rem" hidden></span>
+    </div>
+    <footer><button class="btn" data-act="close-ny" type="button">Cancel</button><button class="btn primary" id="ny-go" data-act="ny-go" type="button">Create plan</button></footer>
+  </div>
+</div>
+
 <div class="lb" id="lb"><img id="lb-img" alt="" /><div class="row"><a class="btn" id="lb-open" target="_blank" rel="noopener">Open in Drive</a><button class="btn" data-act="close-lb" type="button">Close</button></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 /* ================= config ================= */
 const API_URL = "https://script.google.com/macros/s/AKfycbwdlZUSuQQH4aXolPc8g2L8Q0gXNsFaH8YC2VICnWpJrMdpvak7764o4SXiKPZteQ_I/exec";
-const YEAR = 2027;
+let YEAR = 2027;
+const FIRST_YEAR = 2027;
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const MONTH_FULL = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const SEED = [{"ID": "1", "Section": "A", "Activity": "No campaign", "Target": "Jan-27", "PIC": "SHO / SSS", "Schedule": "", "Remarks": "Pre-construction", "Latest Update": "", "Evidence": ""}, {"ID": "2", "Section": "A", "Activity": "No campaign", "Target": "Feb-27", "PIC": "SHO / SSS", "Schedule": "", "Remarks": "Pre-construction", "Latest Update": "", "Evidence": ""}, {"ID": "3", "Section": "A", "Activity": "No campaign", "Target": "Mar-27", "PIC": "SHO / SSS", "Schedule": "", "Remarks": "Pre-construction", "Latest Update": "", "Evidence": ""}, {"ID": "4", "Section": "A", "Activity": "No campaign", "Target": "Apr-27", "PIC": "SHO / SSS", "Schedule": "", "Remarks": "Pre-construction", "Latest Update": "", "Evidence": ""}, {"ID": "5", "Section": "A", "Activity": "PPE Compliance", "Target": "May-27", "PIC": "SHO / SSS / OSHC", "Schedule": "05W2:P", "Remarks": "Spot-checks & PPE briefing", "Latest Update": "", "Evidence": ""}, {"ID": "6", "Section": "A", "Activity": "Emergency Preparedness", "Target": "Jun-27", "PIC": "SHO / SSS / OSHC", "Schedule": "06W2:P", "Remarks": "ERP posters & rescue drill", "Latest Update": "", "Evidence": ""}, {"ID": "7", "Section": "A", "Activity": "Good Housekeeping", "Target": "Jul-27", "PIC": "SHO / SSS / OSHC", "Schedule": "07W2:P", "Remarks": "Site clean-up & storage", "Latest Update": "", "Evidence": ""}, {"ID": "8", "Section": "A", "Activity": "Lifting & Machinery", "Target": "Aug-27", "PIC": "SHO / SSS / OSHC", "Schedule": "08W2:P", "Remarks": "Color-coding & exclusion zones", "Latest Update": "", "Evidence": ""}, {"ID": "9", "Section": "A", "Activity": "Working at Height (WAH)", "Target": "Sep-27", "PIC": "SHO / SSS / OSHC", "Schedule": "09W2:P", "Remarks": "100% tie-off & harness check", "Latest Update": "", "Evidence": ""}, {"ID": "10", "Section": "A", "Activity": "Stop the Drop", "Target": "Oct-27", "PIC": "SHO / SSS / OSHC", "Schedule": "10W2:P", "Remarks": "Dropped-object prevention", "Latest Update": "", "Evidence": ""}, {"ID": "11", "Section": "A", "Activity": "Ergonomics", "Target": "Nov-27", "PIC": "SHO / SSS / OSHC", "Schedule": "11W2:P", "Remarks": "Buddy system, correct posture", "Latest Update": "", "Evidence": ""}, {"ID": "12", "Section": "A", "Activity": "Fatigue Management", "Target": "Dec-27", "PIC": "SHO / SSS / OSHC", "Schedule": "12W2:P", "Remarks": "Site welfare", "Latest Update": "", "Evidence": ""}, {"ID": "B1", "Section": "B", "Activity": "UAUC Report Award", "Target": "Monthly", "PIC": "SHO / SSS", "Schedule": "05W5:P 06W5:P 07W5:P 08W5:P 09W5:P 10W5:P 11W5:P 12W5:P", "Remarks": "Award for highest contribution", "Latest Update": "", "Evidence": ""}, {"ID": "B2", "Section": "B", "Activity": "Poster & Banner Display at Notice Boards", "Target": "Monthly", "PIC": "SHO / SSS / OSHC", "Schedule": "05W2:P 06W2:P 07W2:P 08W2:P 09W2:P 10W2:P 11W2:P 12W2:P", "Remarks": "Photo evidence at site", "Latest Update": "", "Evidence": ""}, {"ID": "B3", "Section": "B", "Activity": "Toolbox Briefing", "Target": "Monthly", "PIC": "SHO / SSS", "Schedule": "01W1:P 01W2:P 01W3:P 01W4:P 01W5:P 02W1:P 02W2:P 02W3:P 02W4:P 02W5:P 03W1:P 03W2:P 03W3:P 03W4:P 03W5:P 04W1:P 04W2:P 04W3:P 04W4:P 04W5:P 05W1:P 05W2:P 05W3:P 05W4:P 05W5:P 06W1:P 06W2:P 06W3:P 06W4:P 06W5:P 07W1:P 07W2:P 07W3:P 07W4:P 07W5:P 08W1:P 08W2:P 08W3:P 08W4:P 08W5:P 09W1:P 09W2:P 09W3:P 09W4:P 09W5:P 10W1:P 10W2:P 10W3:P 10W4:P 10W5:P 11W1:P 11W2:P 11W3:P 11W4:P 11W5:P 12W1:P 12W2:P 12W3:P 12W4:P 12W5:P", "Remarks": "Signed attendance sheet", "Latest Update": "", "Evidence": ""}, {"ID": "B4", "Section": "B", "Activity": "Colour Coding Spot-Check", "Target": "Monthly", "PIC": "SHO / SSS", "Schedule": "05W3:P 06W3:P 07W3:P 08W3:P 09W3:P 10W3:P 11W3:P 12W3:P", "Remarks": "Inspect material", "Latest Update": "", "Evidence": ""}, {"ID": "B5", "Section": "B", "Activity": "Campaign Recognition Award", "Target": "Monthly", "PIC": "SHO / SSS", "Schedule": "05W5:P 06W5:P 07W5:P 08W5:P 09W5:P 10W5:P 11W5:P 12W5:P", "Remarks": "Campaign Award Ceremony", "Latest Update": "", "Evidence": ""}, {"ID": "B6", "Section": "B", "Activity": "HSE Blast", "Target": "Monthly", "PIC": "OSHC", "Schedule": "01W2:P 02W2:P 03W2:P 04W2:P 05W2:P 06W2:P 07W2:P 08W2:P 09W2:P 10W2:P 11W2:P 12W2:P", "Remarks": "Campaign Award Ceremony", "Latest Update": "", "Evidence": ""}];
@@ -433,10 +450,14 @@ const ICON = {
 
 const qs = new URLSearchParams(location.search);
 const today = qs.get("today") ? new Date(qs.get("today") + "T09:00:00") : new Date();
-const inYear = today.getFullYear() === YEAR;
-const curM = inYear ? today.getMonth() : -1;
-const curW = inYear ? Math.min(5, Math.ceil(today.getDate() / 7)) : 0;
-const tPos = today.getFullYear() < YEAR ? -1 : today.getFullYear() > YEAR ? 2 : (today.getMonth() + (today.getDate() - 1) / dim(today.getMonth())) / 12;
+let inYear, curM, curW, tPos;
+function calcToday(){
+  inYear = today.getFullYear() === YEAR;
+  curM = inYear ? today.getMonth() : -1;
+  curW = inYear ? Math.min(5, Math.ceil(today.getDate() / 7)) : 0;
+  tPos = today.getFullYear() < YEAR ? -1 : today.getFullYear() > YEAR ? 2 : (today.getMonth() + (today.getDate() - 1) / dim(today.getMonth())) / 12;
+}
+calcToday();
 function weekRange(m, w){ const s = (w - 1) * 7 + 1; if (s > dim(m)) return null; return [s, w === 5 ? dim(m) : Math.min(w * 7, dim(m))]; }
 function weekEnd(m, w){ const r = weekRange(m, w); return new Date(YEAR, m, r ? r[1] : dim(m), 23, 59, 59); }
 const isOver = (m, w, mark) => mark === "P" && weekEnd(m, w) < today;
@@ -486,7 +507,7 @@ function campMonth(it){
 
 /* ================= state ================= */
 const S = { items: [], tab: "overview", month: 0, edit: false, pin: "", readOnly: false, sec: "all", q: "", showPre: false,
-  openId: null, formId: null, formSched: {}, ver: 0, pending: 0, timers: {}, up: null, loaded: false };
+  openId: null, formId: null, formSched: {}, ver: 0, pending: 0, timers: {}, up: null, loaded: false, years: [], pickMonth: true };
 const find = id => S.items.find(i => i.id === id);
 
 /* ================= data ================= */
@@ -503,7 +524,7 @@ async function load(silent){
   const v = S.ver; let stale = false;
   if (!silent) $("refresh").classList.add("spin");
   try {
-    const res = await fetch(API_URL + "?t=" + Date.now());
+    const res = await fetch(API_URL + "?year=" + YEAR + "&t=" + Date.now());
     const raw = await res.json();
     if (!Array.isArray(raw)) throw new Error(raw && raw.error ? raw.error : "Unexpected reply");
     if (raw.length && !("Schedule" in raw[0])) throw new Error("the sheet is still running the old Apps Script. Paste in the new Code.gs and redeploy it");
@@ -511,20 +532,38 @@ async function load(silent){
     else {
       S.items = raw.map(normalise).filter(i => i.id);
       S.readOnly = false; $("banner").hidden = true;
-      if (!S.items.length) { S.items = SEED.map(normalise); showBanner("The Google Sheet tab is empty. Run setupSheet in Apps Script to fill it from the Excel plan. Showing the Excel plan for now.", true); }
+      if (!S.items.length) { S.items = seedForYear(); showBanner("The Google Sheet tab is empty. Run setupSheet in Apps Script to fill it from the Excel plan. Showing the Excel plan for now.", true); }
     }
   } catch (e) {
     console.error(e);
-    if (!S.loaded){ S.items = SEED.map(normalise); showBanner("Showing the plan from the Excel calendar because the Google Sheet did not load: " + (e.message || "offline") + ". Editing is off until this is fixed.", true); }
+    if (!S.loaded){ S.items = seedForYear(); showBanner("Showing the plan from the Excel calendar because the Google Sheet did not load: " + (e.message || "offline") + ". Editing is off until this is fixed.", true); }
     else if (!silent) toast("Could not refresh", true);
   }
-  S.loaded = true;
+  if (!stale && S.pickMonth && S.items.length){
+    const ms = S.items.filter(i => i.sec === "A" && !i.isNone).map(campMonth).filter(m => m >= 0).sort((a, b) => a - b);
+    S.month = curM >= 0 ? curM : (ms.length ? ms[0] : 0); S.pickMonth = false;
+  }
+  if (!stale) S.loaded = true;
   $("refresh").classList.remove("spin");
   if (!stale) render();
 }
+function seedForYear(){ const yy = String(YEAR).slice(2); return SEED.map(r => normalise(Object.assign({}, r, { Target: String(r.Target).replace(/-\d\d$/, "-" + yy) }))); }
+async function loadYears(){
+  try {
+    const r = await fetch(API_URL + "?meta=1&t=" + Date.now()); const j = await r.json();
+    S.years = j && Array.isArray(j.years) && j.years.length ? j.years.map(Number).sort((a, b) => a - b) : [FIRST_YEAR];
+  } catch (e) { S.years = [FIRST_YEAR]; }
+}
+const nextYear = () => Math.max(YEAR, ...S.years) + 1;
+function setYear(y){
+  if (y === YEAR && S.loaded) return;
+  YEAR = y; calcToday(); try { localStorage.setItem("hse-year", String(y)); } catch (e) {}
+  S.items = []; S.loaded = false; S.ver++; S.pickMonth = true; S.q = ""; $("q").value = ""; S.showPre = false; closeDrawer();
+  render(); load(false);
+}
 function showBanner(t, ro){ S.readOnly = !!ro; const b = $("banner"); b.textContent = t; b.hidden = false; }
 async function api(payload){
-  const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ pin: S.pin }, payload)) });
+  const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ pin: S.pin, year: YEAR }, payload)) });
   const j = await res.json();
   if (!j.ok) throw new Error(j.error || "Request failed");
   return j;
@@ -555,11 +594,39 @@ function render(){
   $("edit-btn").innerHTML = (S.edit ? ICON.unlock : ICON.lock) + '<span class="lbl">' + (S.edit ? "Editing" : "Team edit") + "</span>";
   $("edit-btn").setAttribute("aria-label", S.edit ? "Lock editing" : "Unlock team edit");
   $("add-btn").hidden = !S.edit;
-  if (!S.loaded){ $("summary").innerHTML = '<p class="lead">Loading the plan...</p>'; return; }
+  renderYear();
+  if (!S.loaded){ ["stats", "map", "focus", "alist", "grid", "legend"].forEach(id => $(id).innerHTML = ""); $("summary").innerHTML = '<p class="lead">Loading the ' + YEAR + ' plan...</p>'; return; }
   renderOverview(); renderCalendar(); renderActivities();
   if (S.openId != null) { if (find(S.openId)) renderDrawer(); else closeDrawer(); }
 }
 
+function renderYear(){
+  const ys = S.years.includes(YEAR) ? S.years : S.years.concat(YEAR).sort((a, b) => a - b);
+  const html = ys.map(y => '<option value="' + y + '"' + (y === YEAR ? " selected" : "") + ">" + y + "</option>").join("");
+  const sel = $("year"); if (sel.innerHTML !== html) sel.innerHTML = html;
+  sel.value = String(YEAR); document.title = "HSE Calendar " + YEAR + " - LRT Mutiara Line";
+  const ny = $("ny-btn"); ny.hidden = !(S.edit && !S.readOnly); ny.textContent = "Start " + nextYear();
+}
+function openNewYear(){
+  if (!guardEdit()) return;
+  const next = nextYear();
+  $("ny-title").textContent = "Start the " + next + " plan";
+  $("ny-from").innerHTML = S.years.slice().reverse().map(y => '<option value="' + y + '">' + y + "</option>").join("");
+  $("ny-from").value = String(S.years.includes(YEAR) ? YEAR : Math.max(...S.years));
+  $("ny-go").textContent = "Create " + next + " plan"; $("ny-err").hidden = true; $("ny-modal").classList.add("show");
+}
+async function createYear(){
+  const to = nextYear(), from = +$("ny-from").value, btn = $("ny-go"), err = $("ny-err");
+  btn.disabled = true; err.hidden = true; btn.textContent = "Creating...";
+  try {
+    await api({ action: "newYear", year: to, from });
+    await loadYears(); if (!S.years.includes(to)) S.years.push(to);
+    $("ny-modal").classList.remove("show"); toast("The " + to + " plan is ready, copied from " + from); setYear(to);
+  } catch (e) {
+    err.textContent = e.message === "Unknown action." ? "The Google Apps Script is out of date. Paste in the latest Code.gs and redeploy it." : e.message === "Failed to fetch" ? "Could not confirm. Refresh the page to check whether the " + to + " plan was created." : e.message;
+    err.hidden = false;
+  } finally { btn.disabled = false; btn.textContent = "Create " + to + " plan"; }
+}
 function realCamps(){ return S.items.filter(i => i.sec === "A" && !i.isNone); }
 function allMarks(){
   const out = [];
@@ -599,7 +666,7 @@ function renderOverview(){
   const fillw = lastDone > firstReal && firstReal >= 0 ? (lastDone - firstReal) / 11 * 100 : 0;
   let html = '<div class="rail" style="--pre:' + pre.toFixed(3) + "%;--fillw:" + fillw.toFixed(3) + '%"><i class="main"></i><i class="pre"></i><i class="fill"></i></div>';
   if (tPos > -1 && tPos < 2) html += '<div class="today" style="--x:' + (tPos * 100).toFixed(2) + '%">Today</div>';
-  else if (tPos === -1) html += '<div class="today edge-l">Starts Jan 2027</div>';
+  else if (tPos === -1) html += '<div class="today edge-l">Starts Jan ' + YEAR + '</div>';
   html += '<ol class="stations">' + st.map(s => {
     let cls = "none", nm = "No campaign", wk = "";
     if (s.its.length){
@@ -790,7 +857,7 @@ function openForm(id){
   $("f-name").value = it ? it.name : ""; $("f-target").value = it ? it.target : ($("f-sec").value === "B" ? "Monthly" : "");
   $("f-pic").value = it ? it.pic : ""; $("f-rem").value = it ? it.remarks : ""; $("f-upd").value = it ? it.update : "";
   $("f-err").hidden = true;
-  $("dl-target").innerHTML = ["Monthly", "Weekly", "Quarterly"].concat(MONTHS.map(n => n + "-27")).map(v => '<option value="' + v + '">').join("");
+  $("dl-target").innerHTML = ["Monthly", "Weekly", "Quarterly"].concat(MONTHS.map(n => n + "-" + String(YEAR).slice(2))).map(v => '<option value="' + v + '">').join("");
   const pics = [...new Set(S.items.map(i => i.pic).filter(Boolean).concat(["SHO / SSS / OSHC", "SHO / SSS", "OSHC"]))];
   $("dl-pic").innerHTML = pics.map(v => '<option value="' + esc(v) + '">').join("");
   drawFormMini(); $("modal").classList.add("show"); setTimeout(() => $("f-name").focus(), 30);
@@ -865,16 +932,24 @@ document.addEventListener("click", e => {
   else if (a === "ev-open"){ const it = find(S.openId); const ev = it && it.ev.find(x => x.fid === d.fid); if (d.pdf) window.open("https://drive.google.com/file/d/" + encodeURIComponent(d.fid) + "/view", "_blank", "noopener"); else if (ev) openLb(d.fid); }
   else if (a === "rm-ev"){ if (!guardEdit()) return; if (!confirm("Remove this file from the activity?")) return; const it = find(S.openId); const fid = d.fid; it.ev = it.ev.filter(x => x.fid !== fid); S.ver++; renderDrawer(); renderOverview(); renderActivities(); enqueue(() => api({ action: "removeEvidence", id: it.id, fileId: fid }), "File removed"); }
   else if (a === "close-lb") $("lb").classList.remove("show");
+  else if (a === "new-year") openNewYear();
+  else if (a === "ny-go") createYear();
+  else if (a === "close-ny") $("ny-modal").classList.remove("show");
 });
 $("q").addEventListener("input", e => { S.q = e.target.value; renderActivities(); });
 $("f-sec").addEventListener("change", () => { if (!S.formId && !$("f-id").dataset.touched){ $("f-id").value = nextId($("f-sec").value); if ($("f-sec").value === "B" && !$("f-target").value) $("f-target").value = "Monthly"; } });
 $("f-id").addEventListener("input", () => { $("f-id").dataset.touched = "1"; });
+$("year").addEventListener("change", e => {
+  if (S.pending || Object.keys(S.timers).length){ toast("Wait for saving to finish, then switch year."); e.target.value = String(YEAR); return; }
+  setYear(+e.target.value);
+});
 $("pin-form").addEventListener("submit", e => { e.preventDefault(); submitPin(); });
 $("pin-in").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); submitPin(); } });
 $("form").addEventListener("submit", e => { e.preventDefault(); saveForm(); });
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
   if ($("lb").classList.contains("show")) $("lb").classList.remove("show");
+  else if ($("ny-modal").classList.contains("show")) $("ny-modal").classList.remove("show");
   else if ($("pin-modal").classList.contains("show")) $("pin-modal").classList.remove("show");
   else if ($("modal").classList.contains("show")) closeForm();
   else if (S.openId != null) closeDrawer();
@@ -882,11 +957,17 @@ document.addEventListener("keydown", e => {
 window.addEventListener("beforeunload", e => { if (S.pending || Object.keys(S.timers).length){ e.preventDefault(); e.returnValue = ""; } });
 
 /* ================= start ================= */
-(function init(){
-  const camps = SEED.map(normalise).filter(i => i.sec === "A" && !i.isNone);
-  S.month = curM >= 0 ? curM : (camps.length ? campMonth(camps[0]) : 0);
+(async function init(){
   const t = qs.get("tab"); if (t) setTab(t);
-  render(); load(false);
+  render();
+  await loadYears();
+  let y = parseInt(qs.get("year"), 10);
+  if (!(y >= 2000)){
+    let st = NaN; try { st = parseInt(localStorage.getItem("hse-year"), 10); } catch (e) {}
+    y = S.years.includes(st) ? st : S.years.includes(today.getFullYear()) ? today.getFullYear() : Math.max(...S.years);
+  }
+  YEAR = y; calcToday(); S.pickMonth = true;
+  await load(false);
 })();
 </script>
 </body>

@@ -240,6 +240,13 @@ button.arow:hover{background:rgba(79,209,229,.07)}
 .drop small{color:var(--mist)}
 .upl{margin-top:10px;font-size:.88rem;color:var(--plan)}
 .hintline{color:var(--mist);font-size:.88rem}
+.linkbtn{background:none;border:0;padding:0;color:var(--rail);font-size:.82rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.tyrow{display:grid;grid-template-columns:1fr 130px auto;gap:8px;align-items:center;margin-bottom:8px}
+.tyrow input,.tyrow select{width:100%;padding:9px 11px;border-radius:9px;border:1px solid var(--line2);background:rgba(255,255,255,.06)}
+.tyrow small{grid-column:1/-1;color:var(--mist);font-size:.78rem;margin-top:-4px}
+.tyrow .btn{padding:7px 10px}
+.tybody{padding:18px 22px;overflow:auto}
+@media (max-width:560px){.tyrow{grid-template-columns:1fr 1fr}.tyrow .btn{grid-column:1/-1}}
 
 .modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
 .modal.show{display:flex}
@@ -360,12 +367,9 @@ button.arow:hover{background:rgba(79,209,229,.07)}
 
   <section id="v-activities" hidden>
     <div class="bar">
-      <div class="seg" id="seg-sec">
-        <button data-act="sec" data-v="all" aria-pressed="true">All</button>
-        <button data-act="sec" data-v="A" aria-pressed="false">Campaigns</button>
-        <button data-act="sec" data-v="B" aria-pressed="false">Routine</button>
-      </div>
+      <div class="seg" id="seg-sec"></div>
       <input class="search" id="q" type="search" placeholder="Search activity, PIC or remarks" aria-label="Search" />
+      <button class="btn" id="ty-btn" data-act="ty-open" type="button" hidden>Manage types</button>
       <button class="btn primary" id="add-btn" data-act="add" type="button" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Add campaign or activity</span>
       </button>
@@ -383,7 +387,7 @@ button.arow:hover{background:rgba(79,209,229,.07)}
     <header><h2 id="m-title">Add campaign or activity</h2><button class="btn icon" data-act="close-modal" type="button" aria-label="Close">&times;</button></header>
     <form id="form" autocomplete="off" novalidate>
       <div class="fld"><label for="f-sec">Type</label>
-        <select id="f-sec"><option value="A">Monthly campaign</option><option value="B">Routine activity</option></select></div>
+        <select id="f-sec"></select><button type="button" class="linkbtn" data-act="ty-open">Manage types</button></div>
       <div class="fld"><label for="f-id">ID</label><input id="f-id" /></div>
       <div class="fld full"><label for="f-name">Activity</label><input id="f-name" placeholder="Campaign or activity title" /><span class="err" id="f-err" hidden></span></div>
       <div class="fld"><label for="f-target">Target month</label><input id="f-target" list="dl-target" placeholder="Jun-27 or Monthly" /></div>
@@ -394,6 +398,20 @@ button.arow:hover{background:rgba(79,209,229,.07)}
       <datalist id="dl-target"></datalist><datalist id="dl-pic"></datalist>
     </form>
     <footer><button class="btn" data-act="close-modal" type="button">Cancel</button><button class="btn primary" data-act="save-form" type="button">Save</button></footer>
+  </div>
+</div>
+
+<div class="modal" id="ty-modal" role="dialog" aria-modal="true" aria-labelledby="ty-title">
+  <div class="modal-bg" data-act="close-ty"></div>
+  <div class="card">
+    <header><h2 id="ty-title">Manage types</h2><button class="btn icon" data-act="close-ty" type="button" aria-label="Close">&times;</button></header>
+    <div class="tybody">
+      <p class="hintline" style="margin-bottom:12px">Types group your activities, for example KPI or Non-routine activity. One-off tracks Completed, Ongoing and Planned. Recurring tracks Active.</p>
+      <div id="ty-rows"></div>
+      <button class="btn" type="button" data-act="ty-add">+ Add type</button>
+      <span class="err" id="ty-err" hidden style="display:block;margin-top:10px;color:var(--over)"></span>
+    </div>
+    <footer><button class="btn" data-act="close-ty" type="button">Cancel</button><button class="btn primary" data-act="ty-save" type="button">Save types</button></footer>
   </div>
 </div>
 
@@ -431,7 +449,206 @@ let YEAR = 2027;
 const FIRST_YEAR = 2027;
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const MONTH_FULL = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-const SEED = [{"ID": "1", "Section": "A", "Activity": "No campaign", "Target": "Jan-27", "PIC": "SHO / SSS", "Schedule": "", "Remarks": "Pre-construction", "Latest Update": "", "Evidence": ""}, {"ID": "2", "Section": "A", "Activity": "No campaign", "Target": "Feb-27", "PIC": "SHO / SSS", "Schedule": "", "Remarks": "Pre-construction", "Latest Update": "", "Evidence": ""}, {"ID": "3", "Section": "A", "Activity": "No campaign", "Target": "Mar-27", "PIC": "SHO / SSS", "Schedule": "", "Remarks": "Pre-construction", "Latest Update": "", "Evidence": ""}, {"ID": "4", "Section": "A", "Activity": "No campaign", "Target": "Apr-27", "PIC": "SHO / SSS", "Schedule": "", "Remarks": "Pre-construction", "Latest Update": "", "Evidence": ""}, {"ID": "5", "Section": "A", "Activity": "PPE Compliance", "Target": "May-27", "PIC": "SHO / SSS / OSHC", "Schedule": "05W2:P", "Remarks": "Spot-checks & PPE briefing", "Latest Update": "", "Evidence": ""}, {"ID": "6", "Section": "A", "Activity": "Emergency Preparedness", "Target": "Jun-27", "PIC": "SHO / SSS / OSHC", "Schedule": "06W2:P", "Remarks": "ERP posters & rescue drill", "Latest Update": "", "Evidence": ""}, {"ID": "7", "Section": "A", "Activity": "Good Housekeeping", "Target": "Jul-27", "PIC": "SHO / SSS / OSHC", "Schedule": "07W2:P", "Remarks": "Site clean-up & storage", "Latest Update": "", "Evidence": ""}, {"ID": "8", "Section": "A", "Activity": "Lifting & Machinery", "Target": "Aug-27", "PIC": "SHO / SSS / OSHC", "Schedule": "08W2:P", "Remarks": "Color-coding & exclusion zones", "Latest Update": "", "Evidence": ""}, {"ID": "9", "Section": "A", "Activity": "Working at Height (WAH)", "Target": "Sep-27", "PIC": "SHO / SSS / OSHC", "Schedule": "09W2:P", "Remarks": "100% tie-off & harness check", "Latest Update": "", "Evidence": ""}, {"ID": "10", "Section": "A", "Activity": "Stop the Drop", "Target": "Oct-27", "PIC": "SHO / SSS / OSHC", "Schedule": "10W2:P", "Remarks": "Dropped-object prevention", "Latest Update": "", "Evidence": ""}, {"ID": "11", "Section": "A", "Activity": "Ergonomics", "Target": "Nov-27", "PIC": "SHO / SSS / OSHC", "Schedule": "11W2:P", "Remarks": "Buddy system, correct posture", "Latest Update": "", "Evidence": ""}, {"ID": "12", "Section": "A", "Activity": "Fatigue Management", "Target": "Dec-27", "PIC": "SHO / SSS / OSHC", "Schedule": "12W2:P", "Remarks": "Site welfare", "Latest Update": "", "Evidence": ""}, {"ID": "B1", "Section": "B", "Activity": "UAUC Report Award", "Target": "Monthly", "PIC": "SHO / SSS", "Schedule": "05W5:P 06W5:P 07W5:P 08W5:P 09W5:P 10W5:P 11W5:P 12W5:P", "Remarks": "Award for highest contribution", "Latest Update": "", "Evidence": ""}, {"ID": "B2", "Section": "B", "Activity": "Poster & Banner Display at Notice Boards", "Target": "Monthly", "PIC": "SHO / SSS / OSHC", "Schedule": "05W2:P 06W2:P 07W2:P 08W2:P 09W2:P 10W2:P 11W2:P 12W2:P", "Remarks": "Photo evidence at site", "Latest Update": "", "Evidence": ""}, {"ID": "B3", "Section": "B", "Activity": "Toolbox Briefing", "Target": "Monthly", "PIC": "SHO / SSS", "Schedule": "01W1:P 01W2:P 01W3:P 01W4:P 01W5:P 02W1:P 02W2:P 02W3:P 02W4:P 02W5:P 03W1:P 03W2:P 03W3:P 03W4:P 03W5:P 04W1:P 04W2:P 04W3:P 04W4:P 04W5:P 05W1:P 05W2:P 05W3:P 05W4:P 05W5:P 06W1:P 06W2:P 06W3:P 06W4:P 06W5:P 07W1:P 07W2:P 07W3:P 07W4:P 07W5:P 08W1:P 08W2:P 08W3:P 08W4:P 08W5:P 09W1:P 09W2:P 09W3:P 09W4:P 09W5:P 10W1:P 10W2:P 10W3:P 10W4:P 10W5:P 11W1:P 11W2:P 11W3:P 11W4:P 11W5:P 12W1:P 12W2:P 12W3:P 12W4:P 12W5:P", "Remarks": "Signed attendance sheet", "Latest Update": "", "Evidence": ""}, {"ID": "B4", "Section": "B", "Activity": "Colour Coding Spot-Check", "Target": "Monthly", "PIC": "SHO / SSS", "Schedule": "05W3:P 06W3:P 07W3:P 08W3:P 09W3:P 10W3:P 11W3:P 12W3:P", "Remarks": "Inspect material", "Latest Update": "", "Evidence": ""}, {"ID": "B5", "Section": "B", "Activity": "Campaign Recognition Award", "Target": "Monthly", "PIC": "SHO / SSS", "Schedule": "05W5:P 06W5:P 07W5:P 08W5:P 09W5:P 10W5:P 11W5:P 12W5:P", "Remarks": "Campaign Award Ceremony", "Latest Update": "", "Evidence": ""}, {"ID": "B6", "Section": "B", "Activity": "HSE Blast", "Target": "Monthly", "PIC": "OSHC", "Schedule": "01W2:P 02W2:P 03W2:P 04W2:P 05W2:P 06W2:P 07W2:P 08W2:P 09W2:P 10W2:P 11W2:P 12W2:P", "Remarks": "Campaign Award Ceremony", "Latest Update": "", "Evidence": ""}];
+const SEED = [
+ {
+  "ID": "1",
+  "Section": "A",
+  "Activity": "No campaign",
+  "Target": "Jan-27",
+  "PIC": "SHO / SSS",
+  "Schedule": "",
+  "Remarks": "Pre-construction",
+  "Latest Update": "",
+  "Evidence": ""
+ },
+ {
+  "ID": "2",
+  "Section": "A",
+  "Activity": "No campaign",
+  "Target": "Feb-27",
+  "PIC": "SHO / SSS",
+  "Schedule": "",
+  "Remarks": "Pre-construction",
+  "Latest Update": "",
+  "Evidence": ""
+ },
+ {
+  "ID": "3",
+  "Section": "A",
+  "Activity": "No campaign",
+  "Target": "Mar-27",
+  "PIC": "SHO / SSS",
+  "Schedule": "",
+  "Remarks": "Pre-construction",
+  "Latest Update": "",
+  "Evidence": ""
+ },
+ {
+  "ID": "4",
+  "Section": "A",
+  "Activity": "No campaign",
+  "Target": "Apr-27",
+  "PIC": "SHO / SSS",
+  "Schedule": "",
+  "Remarks": "Pre-construction",
+  "Latest Update": "",
+  "Evidence": ""
+ },
+ {
+  "ID": "5",
+  "Section": "A",
+  "Activity": "PPE Compliance",
+  "Target": "May-27",
+  "PIC": "SHO / SSS / OSHC",
+  "Schedule": "05W2:P",
+  "Remarks": "Spot-checks & PPE briefing",
+  "Latest Update": "",
+  "Evidence": ""
+ },
+ {
+  "ID": "6",
+  "Section": "A",
+  "Activity": "Emergency Preparedness",
+  "Target": "Jun-27",
+  "PIC": "SHO / SSS / OSHC",
+  "Schedule": "06W2:P",
+  "Remarks": "ERP posters & rescue drill",
+  "Latest Update": "",
+  "Evidence": ""
+ },
+ {
+  "ID": "7",
+  "Section": "A",
+  "Activity": "Good Housekeeping",
+  "Target": "Jul-27",
+  "PIC": "SHO / SSS / OSHC",
+  "Schedule": "07W2:P",
+  "Remarks": "Site clean-up & storage",
+  "Latest Update": "",
+  "Evidence": ""
+ },
+ {
+  "ID": "8",
+  "Section": "A",
+  "Activity": "Lifting & Machinery",
+  "Target": "Aug-27",
+  "PIC": "SHO / SSS / OSHC",
+  "Schedule": "08W2:P",
+  "Remarks": "Color-coding & exclusion zones",
+  "Latest Update": "",
+  "Evidence": ""
+ },
+ {
+  "ID": "9",
+  "Section": "A",
+  "Activity": "Working at Height (WAH)",
+  "Target": "Sep-27",
+  "PIC": "SHO / SSS / OSHC",
+  "Schedule": "09W2:P",
+  "Remarks": "100% tie-off & harness check",
+  "Latest Update": "",
+  "Evidence": ""
+ },
+ {
+  "ID": "10",
+  "Section": "A",
+  "Activity": "Stop the Drop",
+  "Target": "Oct-27",
+  "PIC": "SHO / SSS / OSHC",
+  "Schedule": "10W2:P",
+  "Remarks": "Dropped-object prevention",
+  "Latest Update": "",
+  "Evidence": ""
+ },
+ {
+  "ID": "11",
+  "Section": "A",
+  "Activity": "Ergonomics",
+  "Target": "Nov-27",
+  "PIC": "SHO / SSS / OSHC",
+  "Schedule": "11W2:P",
+  "Remarks": "Buddy system, correct posture",
+  "Latest Update": "",
+  "Evidence": ""
+ },
+ {
+  "ID": "12",
+  "Section": "A",
+  "Activity": "Fatigue Management",
+  "Target": "Dec-27",
+  "PIC": "SHO / SSS / OSHC",
+  "Schedule": "12W2:P",
+  "Remarks": "Site welfare",
+  "Latest Update": "",
+  "Evidence": ""
+ },
+ {
+  "ID": "B1",
+  "Section": "B",
+  "Activity": "UAUC Report Award",
+  "Target": "Monthly",
+  "PIC": "SHO / SSS",
+  "Schedule": "05W5:P 06W5:P 07W5:P 08W5:P 09W5:P 10W5:P 11W5:P 12W5:P",
+  "Remarks": "Award for highest contribution",
+  "Latest Update": "",
+  "Evidence": ""
+ },
+ {
+  "ID": "B2",
+  "Section": "B",
+  "Activity": "Poster & Banner Display at Notice Boards",
+  "Target": "Monthly",
+  "PIC": "SHO / SSS / OSHC",
+  "Schedule": "05W2:P 06W2:P 07W2:P 08W2:P 09W2:P 10W2:P 11W2:P 12W2:P",
+  "Remarks": "Photo evidence at site",
+  "Latest Update": "",
+  "Evidence": ""
+ },
+ {
+  "ID": "B3",
+  "Section": "B",
+  "Activity": "Toolbox Briefing",
+  "Target": "Monthly",
+  "PIC": "SHO / SSS",
+  "Schedule": "01W1:P 01W2:P 01W3:P 01W4:P 01W5:P 02W1:P 02W2:P 02W3:P 02W4:P 02W5:P 03W1:P 03W2:P 03W3:P 03W4:P 03W5:P 04W1:P 04W2:P 04W3:P 04W4:P 04W5:P 05W1:P 05W2:P 05W3:P 05W4:P 05W5:P 06W1:P 06W2:P 06W3:P 06W4:P 06W5:P 07W1:P 07W2:P 07W3:P 07W4:P 07W5:P 08W1:P 08W2:P 08W3:P 08W4:P 08W5:P 09W1:P 09W2:P 09W3:P 09W4:P 09W5:P 10W1:P 10W2:P 10W3:P 10W4:P 10W5:P 11W1:P 11W2:P 11W3:P 11W4:P 11W5:P 12W1:P 12W2:P 12W3:P 12W4:P 12W5:P",
+  "Remarks": "Signed attendance sheet",
+  "Latest Update": "",
+  "Evidence": ""
+ },
+ {
+  "ID": "B4",
+  "Section": "B",
+  "Activity": "Colour Coding Spot-Check",
+  "Target": "Monthly",
+  "PIC": "SHO / SSS",
+  "Schedule": "05W3:P 06W3:P 07W3:P 08W3:P 09W3:P 10W3:P 11W3:P 12W3:P",
+  "Remarks": "Inspect material",
+  "Latest Update": "",
+  "Evidence": ""
+ },
+ {
+  "ID": "B5",
+  "Section": "B",
+  "Activity": "Campaign Recognition Award",
+  "Target": "Monthly",
+  "PIC": "SHO / SSS",
+  "Schedule": "05W5:P 06W5:P 07W5:P 08W5:P 09W5:P 10W5:P 11W5:P 12W5:P",
+  "Remarks": "Campaign Award Ceremony",
+  "Latest Update": "",
+  "Evidence": ""
+ },
+ {
+  "ID": "B6",
+  "Section": "B",
+  "Activity": "HSE Blast",
+  "Target": "Monthly",
+  "PIC": "OSHC",
+  "Schedule": "01W2:P 02W2:P 03W2:P 04W2:P 05W2:P 06W2:P 07W2:P 08W2:P 09W2:P 10W2:P 11W2:P 12W2:P",
+  "Remarks": "Campaign Award Ceremony",
+  "Latest Update": "",
+  "Evidence": ""
+ }
+];
 
 /* ================= helpers ================= */
 const $ = id => document.getElementById(id);
@@ -484,16 +701,20 @@ function parseEvidence(str){
 }
 function normalise(r){
   const id = String(r.ID == null ? "" : r.ID).trim();
-  const sec = r.Section === "A" || r.Section === "B" ? r.Section : (/^B/i.test(id) ? "B" : "A");
+  const sec = String(r.Section == null ? "" : r.Section).trim() || (/^B/i.test(id) ? "B" : "A");
   return { id, sec, name: String(r.Activity || ""), target: cleanLabel(r.Target), pic: String(r.PIC || ""), sched: parseSched(r.Schedule),
     remarks: String(r.Remarks || ""), update: String(r["Latest Update"] || ""), ev: parseEvidence(r.Evidence),
     isNone: /^no campaign$/i.test(String(r.Activity || "").trim()) };
 }
+const DEFAULT_TYPES = [{ key: "A", name: "Monthly campaign", behavior: "oneoff", prefix: "" }, { key: "B", name: "Routine activity", behavior: "recurring", prefix: "B" }];
+function typeOf(k){ return (S.types || DEFAULT_TYPES).find(t => t.key === k) || { key: k, name: k, behavior: "oneoff", prefix: "" }; }
+function allTypes(){ const t = (S.types || DEFAULT_TYPES).slice(); S.items.forEach(i => { if (!t.some(x => x.key === i.sec)) t.push(typeOf(i.sec)); }); return t; }
+const typeIdx = k => allTypes().findIndex(t => t.key === k);
 function counts(it){ let p = 0, x = 0, o = 0; for (const k in it.sched){ const [m, w] = k.split(",").map(Number); if (it.sched[k] === "X") x++; else { p++; if (isOver(m, w, "P")) o++; } } return { p, x, o, total: p + x }; }
 function statusOf(it){
   if (it.isNone) return "None";
   const c = counts(it);
-  if (it.sec === "B") return c.x > 0 ? "Active" : c.total > 0 ? "Planned" : "Pending";
+  if (typeOf(it.sec).behavior === "recurring") return c.x > 0 ? "Active" : c.total > 0 ? "Planned" : "Pending";
   if (c.total > 0 && c.x === c.total) return "Completed";
   if (c.x > 0) return "Ongoing";
   if (c.p > 0) return "Planned";
@@ -506,7 +727,7 @@ function campMonth(it){
 }
 
 /* ================= state ================= */
-const S = { items: [], tab: "overview", month: 0, edit: false, pin: "", readOnly: false, sec: "all", q: "", showPre: false,
+const S = { types: null, items: [], tab: "overview", month: 0, edit: false, pin: "", readOnly: false, sec: "all", q: "", showPre: false,
   openId: null, formId: null, formSched: {}, ver: 0, pending: 0, timers: {}, up: null, loaded: false, years: [], pickMonth: true };
 const find = id => S.items.find(i => i.id === id);
 
@@ -552,6 +773,7 @@ async function loadYears(){
   try {
     const r = await fetch(API_URL + "?meta=1&t=" + Date.now()); const j = await r.json();
     S.years = j && Array.isArray(j.years) && j.years.length ? j.years.map(Number).sort((a, b) => a - b) : [FIRST_YEAR];
+    if (j && Array.isArray(j.types) && j.types.length) S.types = j.types;
   } catch (e) { S.years = [FIRST_YEAR]; }
 }
 const nextYear = () => Math.max(YEAR, ...S.years) + 1;
@@ -593,7 +815,7 @@ function render(){
   $("edit-btn").className = "btn" + (S.edit ? " on" : "");
   $("edit-btn").innerHTML = (S.edit ? ICON.unlock : ICON.lock) + '<span class="lbl">' + (S.edit ? "Editing" : "Team edit") + "</span>";
   $("edit-btn").setAttribute("aria-label", S.edit ? "Lock editing" : "Unlock team edit");
-  $("add-btn").hidden = !S.edit;
+  $("add-btn").hidden = !S.edit; $("ty-btn").hidden = !S.edit || S.readOnly;
   renderYear();
   if (!S.loaded){ ["stats", "map", "focus", "alist", "grid", "legend"].forEach(id => $(id).innerHTML = ""); $("summary").innerHTML = '<p class="lead">Loading the ' + YEAR + ' plan...</p>'; return; }
   renderOverview(); renderCalendar(); renderActivities();
@@ -645,12 +867,12 @@ function renderOverview(){
       '<span class="next">' + (nextP ? 'Next stop: <b>' + esc(nextP.it.name) + "</b>, " + MONTHS[nextP.m] + " W" + nextP.w + (isOver(nextP.m, nextP.w, "P") ? " (overdue)" : "") : "Every planned campaign week is done.") + "</span></p>"
     : '<p class="lead">No campaigns yet<span class="next">Open Activities and add the first one.</span></p>';
   const xs = marks.filter(x => x.mark === "X").length;
-  const routine = S.items.filter(i => i.sec === "B");
+  const routine = S.items.filter(i => typeOf(i.sec).behavior === "recurring");
   const photos = S.items.reduce((n, i) => n + i.ev.length, 0);
   $("stats").innerHTML =
     '<div class="stat"><b>' + xs + " / " + marks.length + "</b><span>planned weeks done</span></div>" +
     '<div class="stat"><b class="' + (over ? "bad" : "") + '">' + over + "</b><span>overdue weeks</span></div>" +
-    '<div class="stat"><b>' + routine.filter(r => statusOf(r) === "Active").length + " / " + routine.length + "</b><span>routine activities active</span></div>" +
+    '<div class="stat"><b>' + routine.filter(r => statusOf(r) === "Active").length + " / " + routine.length + "</b><span>recurring activities active</span></div>" +
     '<div class="stat"><b>' + photos + "</b><span>photos and files attached</span></div>";
 
   /* line map */
@@ -694,7 +916,7 @@ function renderOverview(){
   h += '<span class="mprog">' + mDone + " of " + mm.length + " planned weeks done</span></div><div class=\"weeks\">";
   for (let w = 1; w <= 5; w++){
     const rg = weekRange(m, w);
-    const cell = mm.filter(x => x.w === w).sort((a, b) => (a.it.sec > b.it.sec ? 1 : a.it.sec < b.it.sec ? -1 : 0));
+    const cell = mm.filter(x => x.w === w).sort((a, b) => (typeIdx(a.it.sec) - typeIdx(b.it.sec)));
     h += '<div class="week' + (m === curM && w === curW ? " now" : "") + '"><h3>W' + w + "<small>" + (rg ? rg[0] + (rg[1] > rg[0] ? "-" + rg[1] : "") + " " + MONTHS[m] : "") + "</small></h3>";
     h += cell.length ? "<ul>" + cell.map(x => {
       const o = isOver(x.m, x.w, x.mark);
@@ -724,12 +946,10 @@ function renderCalendar(){
     }
     return r + '<td class="done-col">' + (c.total ? c.x + " / " + c.total : "") + "</td></tr>";
   };
-  const A = S.items.filter(i => i.sec === "A"), B = S.items.filter(i => i.sec === "B");
   let h = '<table class="grid' + (S.edit && !S.readOnly ? " edit" : "") + '"><thead><tr><th class="name" rowspan="2">Activity</th>' +
     MONTHS.map((n, m) => '<th class="mh' + (m === curM ? " cur" : "") + '" colspan="5">' + n + "</th>").join("") + '<th class="done-col" rowspan="2">Done</th></tr><tr>' +
     MONTHS.map(() => "12345".split("").map(w => "<th>" + w + "</th>").join("")).join("") + "</tr></thead><tbody>";
-  h += '<tr class="sec"><td colspan="62">Monthly HSE campaigns</td></tr>' + A.map(rowHtml).join("");
-  h += '<tr class="sec"><td colspan="62">Routine HSE activities</td></tr>' + B.map(rowHtml).join("");
+  allTypes().forEach(t => { const its = S.items.filter(i => i.sec === t.key); if (its.length) h += '<tr class="sec"><td colspan="62">' + esc(t.name) + "</td></tr>" + its.map(rowHtml).join(""); });
   h += '<tr class="tot"><td class="name">Completed weeks in total</td>';
   for (let m = 0; m < 12; m++) for (let w = 1; w <= 5; w++){
     const n = S.items.filter(i => i.sched[key(m, w)] === "X").length;
@@ -739,7 +959,12 @@ function renderCalendar(){
   const sc = $("grid"), left = sc.scrollLeft; sc.innerHTML = h; sc.scrollLeft = left;
 }
 
+function renderSeg(){
+  const ts = allTypes(); if (S.sec !== "all" && !ts.some(t => t.key === S.sec)) S.sec = "all";
+  $("seg-sec").innerHTML = '<button data-act="sec" data-v="all" aria-pressed="' + (S.sec === "all") + '">All</button>' + ts.map(t => '<button data-act="sec" data-v="' + esc(t.key) + '" aria-pressed="' + (S.sec === t.key) + '">' + esc(t.name) + "</button>").join("");
+}
 function renderActivities(){
+  renderSeg();
   const q = S.q.toLowerCase();
   let list = S.items.filter(i => (S.sec === "all" || i.sec === S.sec) && (!q || [i.id, i.name, i.pic, i.remarks, i.target, i.update].join(" ").toLowerCase().includes(q)));
   const hidden = list.filter(i => i.isNone);
@@ -752,10 +977,8 @@ function renderActivities(){
       '<span class="prog"><i><b style="width:' + pct + '%"></b><u style="width:' + pp + '%"></u></i>' + (c.total ? c.x + "/" + c.total : "") + "</span>" +
       '<span><span class="pill ' + s + '">' + (s === "None" ? "No campaign" : s) + '</span></span><span class="ph">' + (it.ev.length ? ICON.cam + it.ev.length : "") + "</span></button>";
   };
-  const A = list.filter(i => i.sec === "A"), B = list.filter(i => i.sec === "B");
   let h = "";
-  if (A.length) h += (S.sec === "all" ? '<div class="ahead">Monthly campaigns</div>' : "") + A.map(row).join("");
-  if (B.length) h += (S.sec === "all" ? '<div class="ahead">Routine activities</div>' : "") + B.map(row).join("");
+  allTypes().forEach(t => { const g = list.filter(i => i.sec === t.key); if (g.length) h += (S.sec === "all" ? '<div class="ahead">' + esc(t.name) + "</div>" : "") + g.map(row).join(""); });
   if (!h) h = '<div class="empty">Nothing matches. ' + (S.edit ? "Use Add campaign or activity to create one." : "Try a different search.") + "</div>";
   if (hidden.length && !S.showPre) h += '<button class="more" data-act="pre">Show ' + hidden.length + " months with no campaign (pre-construction)</button>";
   else if (S.showPre && S.items.some(i => i.isNone)) h += '<button class="more" data-act="pre">Hide months with no campaign</button>';
@@ -781,7 +1004,7 @@ function tileHtml(e, canEdit){
 function renderDrawer(){
   const it = find(S.openId); if (!it) return;
   const s = statusOf(it), c = counts(it), canEdit = S.edit && !S.readOnly;
-  let h = '<div class="dr-h"><div><h2>' + esc(it.name) + '</h2><p><span>' + (it.sec === "A" ? "Campaign" : "Routine") + " " + esc(it.id) + '</span><span class="pill ' + s + '">' + (s === "None" ? "No campaign" : s) + "</span></p></div>" +
+  let h = '<div class="dr-h"><div><h2>' + esc(it.name) + '</h2><p><span>' + esc(typeOf(it.sec).name) + " " + esc(it.id) + '</span><span class="pill ' + s + '">' + (s === "None" ? "No campaign" : s) + "</span></p></div>" +
     '<button class="btn icon" data-act="close" aria-label="Close">&times;</button></div><div class="dr-b">';
   h += '<div class="kv"><div><small>Target</small>' + (esc(it.target) || "-") + '</div><div><small>PIC</small>' + (esc(it.pic) || "-") + "</div></div>";
   if (it.remarks) h += '<div><div class="sec-t">Remarks</div><div class="note plan">' + esc(it.remarks) + "</div></div>";
@@ -844,17 +1067,23 @@ async function uploadFiles(id, files){
 
 /* ================= form ================= */
 function nextId(sec){
-  if (sec === "A"){ const n = S.items.filter(i => i.sec === "A").map(i => parseInt(i.id, 10)).filter(x => !isNaN(x)); return String((n.length ? Math.max(...n) : 0) + 1); }
-  const n = S.items.filter(i => i.sec === "B").map(i => parseInt(String(i.id).replace(/\D/g, ""), 10)).filter(x => !isNaN(x)); return "B" + ((n.length ? Math.max(...n) : 0) + 1);
+  const pre = typeOf(sec).prefix || "";
+  const re = new RegExp("^" + pre.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(\\d+)$", "i");
+  const n = S.items.map(i => re.exec(i.id)).filter(Boolean).map(m => parseInt(m[1], 10));
+  return pre + ((n.length ? Math.max(...n) : 0) + 1);
+}
+function fillTypeSelect(sel){
+  const ts = allTypes(); $("f-sec").innerHTML = ts.map(t => '<option value="' + esc(t.key) + '">' + esc(t.name) + "</option>").join("");
+  $("f-sec").value = ts.some(t => t.key === sel) ? sel : ts[0].key;
 }
 function openForm(id){
   if (!guardEdit()) return;
   const it = id ? find(id) : null; S.formId = it ? it.id : null;
   S.formSched = it ? Object.assign({}, it.sched) : {};
   $("m-title").textContent = it ? "Edit details" : "Add campaign or activity";
-  $("f-sec").value = it ? it.sec : (S.sec === "B" ? "B" : "A");
-  $("f-id").value = it ? it.id : nextId($("f-sec").value); $("f-id").readOnly = !!it; $("f-id").dataset.touched = "";
-  $("f-name").value = it ? it.name : ""; $("f-target").value = it ? it.target : ($("f-sec").value === "B" ? "Monthly" : "");
+  fillTypeSelect(it ? it.sec : (S.sec !== "all" ? S.sec : "A"));
+  $("f-id").value = it ? it.id : nextId($("f-sec").value); $("f-id").readOnly = false; $("f-id").dataset.touched = "";
+  $("f-name").value = it ? it.name : ""; $("f-target").value = it ? it.target : (typeOf($("f-sec").value).behavior === "recurring" ? "Monthly" : "");
   $("f-pic").value = it ? it.pic : ""; $("f-rem").value = it ? it.remarks : ""; $("f-upd").value = it ? it.update : "";
   $("f-err").hidden = true;
   $("dl-target").innerHTML = ["Monthly", "Weekly", "Quarterly"].concat(MONTHS.map(n => n + "-" + String(YEAR).slice(2))).map(v => '<option value="' + v + '">').join("");
@@ -869,15 +1098,17 @@ function saveForm(){
   const id = $("f-id").value.trim(); const err = $("f-err");
   if (!task.Activity){ err.textContent = "Enter the activity title."; err.hidden = false; $("f-name").focus(); return; }
   if (!id){ err.textContent = "Enter an ID."; err.hidden = false; return; }
-  if (!S.formId && find(id)){ err.textContent = 'ID "' + id + '" is already used. Choose another.'; err.hidden = false; return; }
+  if ((!S.formId || id !== S.formId) && find(id)){ err.textContent = 'ID "' + id + '" is already used. Choose another.'; err.hidden = false; return; }
   closeForm(); S.ver++;
   if (S.formId){
-    const it = find(S.formId); Object.assign(it, { sec: task.Section, name: task.Activity, target: task.Target, pic: task.PIC, sched: parseSched(task.Schedule), remarks: task.Remarks, update: task["Latest Update"], isNone: /^no campaign$/i.test(task.Activity) });
-    render(); const fid = S.formId; clearTimeout(S.timers[fid]); delete S.timers[fid];
-    enqueue(() => api({ action: "update", id: fid, task }), "Changes saved");
+    const it = find(S.formId); Object.assign(it, { id, sec: task.Section, name: task.Activity, target: task.Target, pic: task.PIC, sched: parseSched(task.Schedule), remarks: task.Remarks, update: task["Latest Update"], isNone: /^no campaign$/i.test(task.Activity) });
+    const fid = S.formId; clearTimeout(S.timers[fid]); delete S.timers[fid];
+    if (S.openId === fid) S.openId = id;
+    render();
+    enqueue(() => api({ action: "update", id: fid, task: Object.assign({ ID: id }, task) }), "Changes saved");
   } else {
     S.items.push(Object.assign(normalise(Object.assign({ ID: id }, task)), { ev: [] }));
-    S.sec = "all"; document.querySelectorAll("#seg-sec button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === "all" ? "true" : "false")); S.q = ""; $("q").value = "";
+    S.sec = "all"; S.q = ""; $("q").value = "";
     render(); enqueue(() => api({ action: "add", task: Object.assign({ ID: id }, task) }), "Added. Open it to attach photos.");
   }
 }
@@ -919,7 +1150,7 @@ document.addEventListener("click", e => {
   else if (a === "edit-toggle"){ if (S.edit){ S.edit = false; S.pin = ""; render(); toast("Editing locked"); } else openPin(); }
   else if (a === "pin-go") submitPin();
   else if (a === "close-pin") $("pin-modal").classList.remove("show");
-  else if (a === "sec"){ S.sec = d.v; document.querySelectorAll("#seg-sec button").forEach(b => b.setAttribute("aria-pressed", b === el ? "true" : "false")); renderActivities(); }
+  else if (a === "sec"){ S.sec = d.v; renderActivities(); }
   else if (a === "pre"){ S.showPre = !S.showPre; renderActivities(); }
   else if (a === "add") openForm(null);
   else if (a === "edit-item") openForm(S.openId);
@@ -932,12 +1163,51 @@ document.addEventListener("click", e => {
   else if (a === "ev-open"){ const it = find(S.openId); const ev = it && it.ev.find(x => x.fid === d.fid); if (d.pdf) window.open("https://drive.google.com/file/d/" + encodeURIComponent(d.fid) + "/view", "_blank", "noopener"); else if (ev) openLb(d.fid); }
   else if (a === "rm-ev"){ if (!guardEdit()) return; if (!confirm("Remove this file from the activity?")) return; const it = find(S.openId); const fid = d.fid; it.ev = it.ev.filter(x => x.fid !== fid); S.ver++; renderDrawer(); renderOverview(); renderActivities(); enqueue(() => api({ action: "removeEvidence", id: it.id, fileId: fid }), "File removed"); }
   else if (a === "close-lb") $("lb").classList.remove("show");
+  else if (a === "ty-open") tyOpen();
+  else if (a === "ty-add"){ tyDraft.push({ key: "", name: "", behavior: "oneoff" }); tyDraw(); const r = $("ty-rows").querySelectorAll("input"); r[r.length - 1].focus(); }
+  else if (a === "ty-del"){ tyDraft.splice(+d.i, 1); tyDraw(); }
+  else if (a === "ty-save") tySave();
+  else if (a === "close-ty") $("ty-modal").classList.remove("show");
   else if (a === "new-year") openNewYear();
   else if (a === "ny-go") createYear();
   else if (a === "close-ny") $("ny-modal").classList.remove("show");
 });
 $("q").addEventListener("input", e => { S.q = e.target.value; renderActivities(); });
-$("f-sec").addEventListener("change", () => { if (!S.formId && !$("f-id").dataset.touched){ $("f-id").value = nextId($("f-sec").value); if ($("f-sec").value === "B" && !$("f-target").value) $("f-target").value = "Monthly"; } });
+$("f-sec").addEventListener("change", () => { const t = typeOf($("f-sec").value); if (!S.formId && !$("f-id").dataset.touched){ $("f-id").value = nextId(t.key); if (t.behavior === "recurring" && !$("f-target").value) $("f-target").value = "Monthly"; } });
+/* ================= manage types ================= */
+let tyDraft = [];
+function tyUsage(k){ return S.items.filter(i => i.sec === k).length; }
+function tyDraw(){
+  $("ty-rows").innerHTML = tyDraft.map((t, i) => {
+    const bi = t.key === "A" || t.key === "B", n = t.key ? tyUsage(t.key) : 0;
+    return '<div class="tyrow"><input data-ty="name" data-i="' + i + '" value="' + esc(t.name) + '" maxlength="40" placeholder="Type name, e.g. KPI" aria-label="Type name" />' +
+      '<select data-ty="beh" data-i="' + i + '" aria-label="Behaviour"' + (bi ? " disabled" : "") + '><option value="oneoff"' + (t.behavior === "oneoff" ? " selected" : "") + '>One-off</option><option value="recurring"' + (t.behavior === "recurring" ? " selected" : "") + ">Recurring</option></select>" +
+      '<button class="btn danger" type="button" data-act="ty-del" data-i="' + i + '"' + (bi || n ? " disabled" : "") + ">Remove</button>" +
+      (n ? "<small>" + n + " in " + YEAR + (bi ? ", built in" : ", remove them first") + "</small>" : bi ? "<small>Built in</small>" : "") + "</div>";
+  }).join("");
+}
+function tyOpen(){
+  if (!guardEdit()) return;
+  tyDraft = (S.types || DEFAULT_TYPES).map(t => Object.assign({}, t)); $("ty-err").hidden = true; tyDraw(); $("ty-modal").classList.add("show");
+}
+async function tySave(){
+  const err = $("ty-err"); err.hidden = true;
+  const names = tyDraft.map(t => t.name.trim());
+  if (names.some(n => !n)){ err.textContent = "Every type needs a name."; err.hidden = false; return; }
+  if (new Set(names.map(n => n.toLowerCase())).size !== names.length){ err.textContent = "Type names must be different."; err.hidden = false; return; }
+  const types = tyDraft.map((t, i) => ({ key: t.key || "", name: names[i], behavior: t.behavior }));
+  S.ver++;
+  try {
+    const j = await enqueue(() => api({ action: "typesSave", types }), "Types saved");
+    if (j && Array.isArray(j.types)) S.types = j.types;
+    $("ty-modal").classList.remove("show"); render();
+    if ($("modal").classList.contains("show")) fillTypeSelect($("f-sec").value);
+  } catch (e) {
+    err.textContent = /unknown action/i.test(e.message) ? "Update Code.gs in Apps Script and deploy a new version first." : e.message; err.hidden = false;
+  }
+}
+document.addEventListener("input", e => { const d = e.target.dataset; if (d && d.ty === "name") tyDraft[+d.i].name = e.target.value; });
+document.addEventListener("change", e => { const d = e.target.dataset; if (d && d.ty === "beh") tyDraft[+d.i].behavior = e.target.value; });
 $("f-id").addEventListener("input", () => { $("f-id").dataset.touched = "1"; });
 $("year").addEventListener("change", e => {
   if (S.pending || Object.keys(S.timers).length){ toast("Wait for saving to finish, then switch year."); e.target.value = String(YEAR); return; }
@@ -949,6 +1219,7 @@ $("form").addEventListener("submit", e => { e.preventDefault(); saveForm(); });
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
   if ($("lb").classList.contains("show")) $("lb").classList.remove("show");
+  else if ($("ty-modal").classList.contains("show")) $("ty-modal").classList.remove("show");
   else if ($("ny-modal").classList.contains("show")) $("ny-modal").classList.remove("show");
   else if ($("pin-modal").classList.contains("show")) $("pin-modal").classList.remove("show");
   else if ($("modal").classList.contains("show")) closeForm();
